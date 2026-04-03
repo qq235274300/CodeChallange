@@ -4,56 +4,51 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a C++ learning project with two main components:
-- **CodeChallange**: Implements scope guard utilities (RAII pattern for cleanup callbacks)
-- **Day2UniqueHandle**: Implements a custom `unique_ptr` smart pointer with customizable deletor
+A 14-day modern C++ challenge series for an experienced C++ engineer. Each day implements a self-contained utility or system component, emphasizing: ownership/lifetime, interface design, error handling, readability, performance, and refactoring ability.
 
-Both are Visual Studio 2022 projects (v143 toolset) targeting C++20 (stdcpplatest).
+## Build
 
-## Build & Run
+This is a Visual Studio solution targeting x64. Build via:
 
-**Build via Visual Studio:**
-- Open `CodeChallange.sln` in Visual Studio 2022
-- Build > Build Solution (or Ctrl+Shift+B)
-- Supports Debug/Release and Win32/x64 configurations
+```
+msbuild CodeChallange.sln /p:Configuration=Debug /p:Platform=x64
+```
 
-**Run projects:**
-- CodeChallange: Demonstrates scope_exit, scope_success, scope_fail guards
-- Day2UniqueHandle: Tests unique_ptr with int allocation
+Or open `CodeChallange.sln` in Visual Studio 2022 and build from there. Output goes to `x64/Debug/`.
 
-## Key Architecture
+Each challenge is a separate VS project within the solution.
 
-### Scope Guard (CodeChallange)
-Three RAII guard classes in `ChiliScope_guard.h`:
-- `Scope_Exit<F>`: Executes callback on destruction (always)
-- `Scope_Exit_Success<F>`: Executes only if no exception occurred
-- `Scope_Exit_Fail<F>`: Executes only if exception occurred
+## Solution Structure
 
-Factory functions: `make_scope_exit()`, `make_scope_success()`, `make_scope_fail()`
+- `CodeChallange/` — Day 1: `scope_guard` variants (`ChiliScope_guard.h`, `CodeChallange.cpp`)
+- `Day2UniqueHandle/` — Day 2: `unique_handle<Handle, InvalidValue, Deleter>` (`Chili_UniqueHandle.h`, `main.cpp`)
+- `include/` — shared headers (currently empty)
 
-Key implementation details:
-- Tracks exception count via `std::uncaught_exceptions()` to detect success/fail state
-- Supports both lvalue and rvalue callback references
-- Move-only semantics (deleted copy, move constructor/assignment)
-- `dismiss()` method to cancel execution
+## Challenge Plan (14 days)
 
-### Unique Pointer (Day2UniqueHandle)
-Custom `unique_ptr<T, U>` in `Chili_UniqueHandle.h`:
-- Template parameters: `T` (managed type), `U` (deletor, defaults to `Deletor`)
-- Deletor: Functor that calls `delete` on pointer
-- Move-only semantics with proper move constructor/assignment
-- Operators: `->`, `*`, `bool` conversion
-- Methods: `get()`, `release()`, `reset()`, `swap()`
+| Day | Topic |
+|-----|-------|
+| 1 | `scope_guard` — RAII exit/success/fail variants |
+| 2 | `unique_handle` — ownership wrapper for raw handles |
+| 3 | `ring_buffer<T>` — fixed-capacity circular buffer |
+| 4 | Logger — info/warn/error with timestamps |
+| 5 | `string_split` — interface design focus |
+| 6 | `DEFER` macro — macro + class combo |
+| 7 | Refactor day — real project code |
+| 8 | Thread-safe queue |
+| 9 | `small_vector<T, N>` — stack/heap hybrid |
+| 10 | State machine — device lifecycle |
+| 11 | Task scheduler — immediate/delayed/periodic |
+| 12 | `object_pool<T>` |
+| 13 | `expected<T, E>` / result type |
+| 14 | Frame buffer scheduler (integrates ring_buffer, logger, state) |
 
-Known issue in `release()`: Returns uninitialized `newPtr` instead of the actual pointer value.
+## Patterns in Use
 
-## Include Paths
+**Day 1 — `ChiliScope_guard.h`:** Three template classes (`Scope_Exit`, `Scope_Exit_Success`, `Scope_Exit_Fail`) with factory functions `make_scope_exit/success/fail`. Uses `std::uncaught_exceptions()` to detect exception context. All are move-only; move sets source `active = false`.
 
-Projects configured with `$(SolutionDir)include` as additional include directory (currently empty).
+**Day 2 — `Chili_UniqueHandle.h`:** `Chili::unique_handle<Handle, InvalidValue, Deleter>` — non-type template parameter for the invalid sentinel. Supports `get()`, `release()`, `reset()`, `valid()`, `operator bool`. Move-only.
 
-## Compiler Settings
+## Each New Challenge
 
-- Language Standard: C++20 (stdcpplatest)
-- Warning Level: Level 3
-- SDL Check: Enabled
-- Conformance Mode: Enabled
+Add a new VS project to the solution (File → Add → New Project). Place implementation in a header under the project folder. Keep `main.cpp` as a manual test/demo. No external test framework is used.
